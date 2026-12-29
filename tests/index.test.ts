@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 import {
   bellFloat,
@@ -230,6 +230,49 @@ describe("weighted", () => {
     expect(seen.has("never")).toBe(false);
   });
 
+  test("should skip a trailing zero when the total is Number.MIN_VALUE", () => {
+    const items = [
+      { value: "positive", commonality: Number.MIN_VALUE },
+      { value: "zero", commonality: 0 },
+    ];
+    setSeed(1);
+    expect(weighted(items)).toBe("positive");
+    expect(new RNG(1).weighted(items)).toBe("positive");
+  });
+
+  test("should preserve subnormal weight ratios and consume one draw", () => {
+    const rng = new RNG(1);
+    const reference = new RNG(1);
+    const items = [
+      { value: "zero", commonality: 0 },
+      { value: "a", commonality: Number.MIN_VALUE },
+      { value: "zero", commonality: 0 },
+      { value: "b", commonality: 3 * Number.MIN_VALUE },
+      { value: "zero", commonality: 0 },
+    ];
+    const original = structuredClone(items);
+    for (let i = 0; i < 32; i++) {
+      expect(rng.weighted(items)).toBe(reference.next() < 0.25 ? "a" : "b");
+    }
+    expect(rng.next()).toBe(reference.next());
+    expect(items).toEqual(original);
+  });
+
+  test("should fall back to the last positive weight on rounding", () => {
+    const rng = new RNG(1);
+    // The total rounds up to 0.6000000000000001. This draw leaves zero
+    // after all three positive weights have been subtracted.
+    vi.spyOn(rng, "next").mockReturnValueOnce(1 - Number.EPSILON / 2);
+    expect(
+      rng.weighted([
+        { value: "a", commonality: 0.1 },
+        { value: "b", commonality: 0.1 },
+        { value: "c", commonality: 0.4 },
+        { value: "zero", commonality: 0 },
+      ]),
+    ).toBe("c");
+  });
+
   test("should select items proportionally to weight", () => {
     const rng = new RNG(54321);
     const table = [
@@ -284,9 +327,9 @@ describe("weighted", () => {
   });
 
   test("should throw error for NaN weights", () => {
-    expect(() =>
-      weighted([{ value: "a", commonality: Number.NaN }]),
-    ).toThrow(/non-negative finite/);
+    expect(() => weighted([{ value: "a", commonality: Number.NaN }])).toThrow(
+      /non-negative finite/,
+    );
   });
 
   test("should throw error for infinite weights", () => {

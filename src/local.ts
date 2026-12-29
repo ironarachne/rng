@@ -170,7 +170,7 @@ export class RNG {
    * @param items The list of weighted entries. Weights must be non-negative
    * finite numbers; entries with a weight of zero are never selected.
    * @returns A random item from the list, selected based on weight.
-   * @throws If the list is empty, a weight is negative, NaN, or infinite, or the total weight is zero.
+   * @throws If the list is empty, a weight is negative, NaN, or infinite, or the total weight is zero or infinite.
    */
   public weighted<T>(items: WeightedEntry<T>[]): T {
     if (items.length === 0) {
@@ -192,15 +192,22 @@ export class RNG {
       throw new Error("weighted(): total weight must be positive and finite");
     }
 
-    let randomValue = this.next() * total;
+    // Scale subnormal totals by a power of two so the draw retains its
+    // fractional part even when the weights are multiples of Number.MIN_VALUE.
+    const scale = total < 2 ** -1022 ? 2 ** 1022 : 1;
+    let randomValue = this.next() * (total * scale);
+    let lastPositive = items[0];
 
     for (const item of items) {
-      randomValue -= item.commonality;
+      if (item.commonality === 0) continue;
+      lastPositive = item;
+      randomValue -= item.commonality * scale;
       if (randomValue < 0) {
         return item.value;
       }
     }
 
-    return items[items.length - 1].value;
+    // Rounding can leave a zero remainder after the final positive weight.
+    return lastPositive.value;
   }
 }

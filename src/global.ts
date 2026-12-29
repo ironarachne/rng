@@ -102,7 +102,7 @@ export function shuffle<T>(items: T[]): T[] {
  *
  * @param items - An array of weighted entries.
  * @returns A random item from the list, selected based on weight.
- * @throws If the list is empty, a weight is invalid, or the total weight is zero.
+ * @throws If the list is empty, a weight is invalid, or the total weight is zero or infinite.
  */
 export function weighted<T>(items: WeightedEntry<T>[]): T {
   return globalRng.weighted(items);
