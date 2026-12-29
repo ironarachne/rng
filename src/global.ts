@@ -49,6 +49,7 @@ export function int(min: number, max: number): number {
  *
  * @param items - The array to get the item from.
  * @returns A random item from the array.
+ * @throws If items is empty.
  */
 export function item<T>(items: T[]): T {
   return globalRng.item(items);

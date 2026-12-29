@@ -96,8 +96,12 @@ export class RNG {
    * Returns a random item from an array.
    * @param items The array of items.
    * @returns A random item from the array.
+   * @throws If items is empty.
    */
   public item<T>(items: T[]): T {
+    if (items.length === 0) {
+      throw new Error("item(): items must not be empty");
+    }
     return items[this.int(0, items.length - 1)];
   }
 
