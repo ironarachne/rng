@@ -41,7 +41,7 @@ console.log(rng2.item(['apple', 'banana', 'cherry']));
 - **`randomString(length)`**: Generates a random alphanumeric string of the specified length.
 - **`shuffle(array)`**: Shuffles the given array in place using the Fisher-Yates algorithm.
 - **`simple(max)`**: Returns a random float between 1 and `max`.
-- **`weighted(items)`**: Selects a value from an array of `WeightedEntry` objects. Each entry must have a `value` and a `commonality` (weight). Weights must be non-negative finite numbers; an entry with a weight of `0` is never selected, and fractional weights are supported. Returns the `value` of the selected entry. Throws an error if the list is empty, a weight is negative, `NaN`, or infinite, or the total weight is zero.
+- **`weighted(items)`**: Selects a value from an array of `WeightedEntry` objects. Each entry must have a `value` and a `commonality` (weight). Weights must be non-negative finite numbers. An entry with a weight of `0` is never selected, and fractional weights are supported. Returns the `value` of the selected entry. Throws an error if the list is empty, a weight is negative, `NaN`, or infinite, or the total weight is zero or infinite.
 
 ```typescript
 const lootTable = [
