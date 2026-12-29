@@ -89,6 +89,25 @@ describe("RNG", () => {
 });
 
 describe("item", () => {
+  test("rejects empty input before consuming a selection", () => {
+    const seed = 424242;
+    const local = new RNG(seed);
+    const control = new RNG(seed);
+    setSeed(seed);
+
+    expect(() => local.item([])).toThrow("item(): items must not be empty");
+    expect(() => item([])).toThrow("item(): items must not be empty");
+    const expected = control.float(0, 1);
+    expect(local.float(0, 1)).toBe(expected);
+    expect(float(0, 1)).toBe(expected);
+  });
+
+  test("returns the only item and leaves its array intact", () => {
+    const items = ["only"];
+    expect(new RNG(42).item(items)).toBe("only");
+    expect(items).toEqual(["only"]);
+  });
+
   test("should return an item from the array", () => {
     const items = ["a", "b", "c"];
     const result = item(items);

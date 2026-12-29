@@ -36,7 +36,9 @@ console.log(rng2.item(['apple', 'banana', 'cherry']));
 - **`int(min, max)`**: Returns a random integer between `min` and `max` (inclusive).
 - **`float(min, max)`**: Returns a random float between `min` and `max`.
 - **`bellFloat(min, max)`**: Returns a random float between `min` and `max` with a bell-curve distribution (approximated by summing 3 random floats).
-- **`item(array)`**: Returns a random item from the given array.
+- **`item(array)`**: Returns a random item from the given array. An empty array throws
+  `item(): items must not be empty` without advancing the sequence. This also applies
+  to the global `item` function.
 - **`randomSet(count, array)`**: Returns a new array containing `count` unique items selected randomly from the source array. The source array is not modified. Throws an error if `count` exceeds the source array's length.
 - **`randomString(length)`**: Generates a random alphanumeric string of the specified length.
 - **`shuffle(array)`**: Shuffles the given array in place using the Fisher-Yates algorithm.
